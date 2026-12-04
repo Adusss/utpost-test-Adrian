@@ -1,4 +1,4 @@
-import { GraphQLError } from 'graphql';
+import { GraphQLError } from "graphql";
 
 // En resolver är en funktion per fält: (parent, args, context) => värdet.
 // Saknas en resolver läser GraphQL egenskapen med samma namn på parent – därför behöver
@@ -7,24 +7,18 @@ const iso = (d) => new Date(d).toISOString();
 
 export const resolvers = {
   Query: {
-    guides: async (_, args, { query }) =>
-      (await query('select * from guides order by updated_at desc')).rows,
-    popularGuides: async (_, { limit }, { query }) =>
-      (await query('select * from guides where published = true order by id desc limit $1', [limit])).rows,
-    guide: async (_, { slug }, { query }) =>
-      (await query('select * from guides where slug = $1', [slug])).rows[0] ?? null,
-    regions: async (_, args, { query }) =>
-      (await query('select distinct region from guides order by region')).rows.map((r) => r.region),
-    tours: async (_, { limit }, { query }) =>
-      (await query('select * from tours order by started_at desc limit $1', [Math.min(limit, 200)])).rows,
-    tour: async (_, { id }, { query }) =>
-      (await query('select * from tours where id = $1', [id])).rows[0] ?? null,
+    guides: async (_, args, { query }) => (await query("select * from guides order by updated_at desc")).rows,
+    popularGuides: async (_, { limit }, { query }) => (await query("select * from guides where published = true order by id desc limit $1", [limit])).rows,
+    guide: async (_, { slug }, { query }) => (await query("select * from guides where slug = $1", [slug])).rows[0] ?? null,
+    regions: async (_, args, { query }) => (await query("select distinct region from guides order by region")).rows.map((r) => r.region),
+    tours: async (_, { limit }, { query }) => (await query("select * from tours order by started_at desc limit $1", [Math.min(limit, 200)])).rows,
+    tour: async (_, { id }, { query }) => (await query("select * from tours where id = $1", [id])).rows[0] ?? null,
   },
 
   Mutation: {
     createTour: async (_, { input }, { query, user }) => {
       if (!user) {
-        throw new GraphQLError('Du måste vara inloggad', { extensions: { code: 'UNAUTHENTICATED' } });
+        throw new GraphQLError("Du måste vara inloggad", { extensions: { code: "UNAUTHENTICATED" } });
       }
       const result = await query(
         `insert into tours (user_id, guide_id, title, started_at, distance_m, notes)
